@@ -1,0 +1,6 @@
+{
+  "name": "Barbearia Lima",
+  "description": "Barbearia Lima — Nosso forte são os detalhes. Atendimento personalizado com o barbeiro profissional Iago. Agende seu horário pelo WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
