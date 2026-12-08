@@ -167,7 +167,11 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
                       <img
                         src={item.src}
                         alt={item.alt}
+                        width={900}
+                        height={1184}
                         loading="eager"
+                        decoding="async"
+                        fetchPriority={idx < items.length ? 'high' : 'low'}
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                       />

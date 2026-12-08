@@ -143,25 +143,25 @@ export const INITIAL_SERVICES: ServiceItem[] = [
 export const INITIAL_GALLERY: GalleryItem[] = [
   {
     id: 'foto-low-fade',
-    src: '/assets/aistudio/6e6d5899-a32e-4c5e-a407-505a627c68e0_8331f983.png',
+    src: '/galeria/low-fade.webp',
     alt: 'Corte Low Fade realizado na Barbearia Lima',
     caption: 'Low Fade',
   },
   {
     id: 'foto-old-money',
-    src: '/assets/aistudio/4d16b570-c357-44f3-a79e-9e31ca9140ea_f1feeeed.png',
+    src: '/galeria/old-money.webp',
     alt: 'Corte Old Money realizado na Barbearia Lima',
     caption: 'Old Money',
   },
   {
     id: 'foto-mullet',
-    src: '/assets/aistudio/c144cceb-2866-4106-bcec-28d7cf890bd5_da2f9ccc.png',
+    src: '/galeria/mullet.webp',
     alt: 'Corte Mullet realizado na Barbearia Lima',
     caption: 'Mullet',
   },
   {
     id: 'foto-social-degrade',
-    src: '/assets/aistudio/09627d0e-9fae-4c93-9429-27c7e9a660fb_2a6b6866.png',
+    src: '/galeria/social-degrade.webp',
     alt: 'Corte Social + Degradê realizado na Barbearia Lima',
     caption: 'Social + Degradê',
   },
@@ -182,7 +182,7 @@ export const INITIAL_LOCATION: LocationInfo = {
 
 export const STORAGE_KEYS = {
   services: 'barbearia_lima_services_v2',
-  gallery: 'barbearia_lima_gallery_v3',
+  gallery: 'barbearia_lima_gallery_v4',
   location: 'barbearia_lima_location_v2',
 } as const;
 
