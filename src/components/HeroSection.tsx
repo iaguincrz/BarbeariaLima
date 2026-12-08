@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { BRAND_INFO, HERO_CONTENT } from '../data/siteConfig';
 import { BrandLogo } from './BrandLogo';
@@ -10,11 +12,27 @@ const QUICK_LINKS = [
 ];
 
 export function HeroSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
+
   return (
-    <section id="inicio" className="border-b border-white/10">
+    <section ref={sectionRef} id="inicio" className="border-b border-white/10">
       <div className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-8 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20">
         {/* Centered Minimalist Brand Presentation */}
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <motion.div
+          style={{ y: contentY, opacity: contentOpacity }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="mx-auto flex max-w-3xl flex-col items-center text-center"
+        >
           <BrandLogo
             className="h-auto w-full max-w-[340px] object-contain sm:max-w-[440px] md:max-w-[520px] lg:max-w-[580px]"
             fallbackClassName="font-display text-4xl font-semibold tracking-wider text-white uppercase sm:text-5xl"
@@ -44,11 +62,15 @@ export function HeroSection() {
               Instagram {BRAND_INFO.instagramHandle}
             </a>
           </div>
-        </div>
+        </motion.div>
 
         {/* Full-Width Link-in-Bio Quick Access Strip */}
-        <nav
+        <motion.nav
           aria-label="Atalhos rápidos"
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           className="mt-14 grid grid-cols-2 border-t border-l border-white/10 sm:grid-cols-4 lg:mt-16"
         >
           {QUICK_LINKS.map((item, idx) => (
@@ -69,7 +91,7 @@ export function HeroSection() {
               />
             </a>
           ))}
-        </nav>
+        </motion.nav>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
-import { MapPin, Navigation, Pencil } from 'lucide-react';
+import { motion } from 'motion/react';
+import { MapPin, Navigation } from 'lucide-react';
 import {
   BRAND_INFO,
   buildMapsEmbedUrl,
@@ -9,13 +10,9 @@ import {
 
 interface LocationSectionProps {
   location: LocationInfo;
-  onOpenLocationEditor: () => void;
 }
 
-export function LocationSection({
-  location,
-  onOpenLocationEditor,
-}: LocationSectionProps) {
+export function LocationSection({ location }: LocationSectionProps) {
   const mapsUrl = buildMapsSearchUrl(location);
   const embedUrl = buildMapsEmbedUrl(location);
 
@@ -42,7 +39,13 @@ export function LocationSection({
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Address & CTA */}
-          <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+          <motion.div
+            initial={{ opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between gap-8 lg:col-span-5"
+          >
             <div>
               <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
                 04. Endereço
@@ -103,20 +106,17 @@ export function LocationSection({
                   <span>COMO CHEGAR</span>
                 </a>
               )}
-
-              <button
-                type="button"
-                onClick={onOpenLocationEditor}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 border border-white/20 px-5 py-3 text-xs font-semibold tracking-wider text-neutral-200 uppercase whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-white hover:text-white"
-              >
-                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{hasAddressText ? 'Editar endereço' : 'Inserir endereço'}</span>
-              </button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right: Embedded Map Container */}
-          <div className="lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, y: 26, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
+          >
             <div className="relative aspect-[4/3] w-full overflow-hidden border border-white/15 bg-[#0c0c0c] lg:h-full lg:min-h-[380px]">
               {embedUrl ? (
                 <iframe
@@ -145,21 +145,11 @@ export function LocationSection({
                     <p className="font-display text-lg tracking-wide text-white uppercase">
                       Mapa preparado para o endereço oficial
                     </p>
-                    <p className="text-sm text-neutral-400">
-                      Adicione o endereço em configuração para ativar o mapa incorporado e a rota direta no Google Maps.
-                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onOpenLocationEditor}
-                    className="relative z-10 mt-2 inline-flex min-h-[44px] items-center justify-center border border-white/25 bg-[#141414] px-5 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-[#050505]"
-                  >
-                    Configurar localização
-                  </button>
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

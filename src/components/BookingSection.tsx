@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { BRAND_INFO } from '../data/siteConfig';
 
@@ -5,7 +6,13 @@ export function BookingSection() {
   return (
     <section id="agendamento" className="scroll-mt-16 border-b border-white/10 bg-[#080808]">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="mx-auto flex max-w-3xl flex-col items-center text-center"
+        >
           <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
             05. Agendamento
           </p>
@@ -31,7 +38,7 @@ export function BookingSection() {
           <p className="mt-4 font-mono text-xs text-neutral-500 tabular-nums">
             WhatsApp · {BRAND_INFO.whatsappDisplay}
           </p>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

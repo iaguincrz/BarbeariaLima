@@ -1,8 +1,7 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { AboutSection } from './components/AboutSection';
 import { BookingSection } from './components/BookingSection';
-import type { EditorTab } from './components/ConfigEditorModal';
 import { Footer } from './components/Footer';
 import { GallerySection } from './components/GallerySection';
 import { HeroSection } from './components/HeroSection';
@@ -16,15 +15,7 @@ import {
   INITIAL_SERVICES,
   STORAGE_KEYS,
   type GalleryItem,
-  type LocationInfo,
-  type ServiceItem,
 } from './data/siteConfig';
-
-const ConfigEditorModal = lazy(() =>
-  import('./components/ConfigEditorModal').then((module) => ({
-    default: module.ConfigEditorModal,
-  })),
-);
 
 function loadStoredJson<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') {
@@ -47,25 +38,7 @@ function loadGalleryItems(): GalleryItem[] {
 }
 
 export default function App() {
-  const [services, setServices] = useState<ServiceItem[]>(() =>
-    loadStoredJson<ServiceItem[]>(STORAGE_KEYS.services, INITIAL_SERVICES),
-  );
   const [gallery, setGallery] = useState<GalleryItem[]>(loadGalleryItems);
-  const [location, setLocation] = useState<LocationInfo>(() =>
-    loadStoredJson<LocationInfo>(STORAGE_KEYS.location, INITIAL_LOCATION),
-  );
-
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [editorTab, setEditorTab] = useState<EditorTab>('services');
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.services, JSON.stringify(services));
-    } catch {
-      // Ignore storage quota errors cleanly
-    }
-  }, [services]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -76,34 +49,8 @@ export default function App() {
     }
   }, [gallery]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.location, JSON.stringify(location));
-    } catch {
-      // Ignore storage quota errors cleanly
-    }
-  }, [location]);
-
-  const openEditor = (tab: EditorTab) => {
-    setEditorTab(tab);
-    setEditorOpen(true);
-  };
-
   const handleAddPhotos = (newItems: GalleryItem[]) => {
     setGallery((prev) => [...prev, ...newItems]);
-  };
-
-  const handleResetAll = () => {
-    setServices(INITIAL_SERVICES);
-    setLocation(INITIAL_LOCATION);
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.removeItem(STORAGE_KEYS.services);
-      window.localStorage.removeItem(STORAGE_KEYS.location);
-    } catch {
-      // Ignore storage errors
-    }
   };
 
   return (
@@ -117,33 +64,12 @@ export default function App() {
             items={gallery}
             onAddPhotos={handleAddPhotos}
           />
-          <ServicesSection
-            services={services}
-            onOpenEditor={() => openEditor('services')}
-          />
-          <LocationSection
-            location={location}
-            onOpenLocationEditor={() => openEditor('location')}
-          />
+          <ServicesSection services={INITIAL_SERVICES} />
+          <LocationSection location={INITIAL_LOCATION} />
           <BookingSection />
           <SocialSection />
         </main>
-        <Footer onOpenEditor={() => openEditor('services')} />
-
-        {editorOpen && (
-          <Suspense fallback={null}>
-            <ConfigEditorModal
-              isOpen={editorOpen}
-              initialTab={editorTab}
-              services={services}
-              location={location}
-              onSaveServices={setServices}
-              onSaveLocation={setLocation}
-              onResetAll={handleResetAll}
-              onClose={() => setEditorOpen(false)}
-            />
-          </Suspense>
-        )}
+        <Footer />
       </div>
     </MotionConfig>
   );

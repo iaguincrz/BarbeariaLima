@@ -1,7 +1,15 @@
+import { motion, useScroll, useSpring } from 'motion/react';
 import { BRAND_INFO } from '../data/siteConfig';
 import { BrandLogo } from './BrandLogo';
 
 export function Navbar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#050505]/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-5 sm:px-8">
@@ -57,6 +65,13 @@ export function Navbar() {
           </a>
         </div>
       </div>
+
+      {/* Scroll Progress Hairline */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="h-[2px] w-full origin-left bg-white/80"
+      />
     </header>
   );
 }

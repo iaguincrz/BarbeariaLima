@@ -97,6 +97,36 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     price: 'Sob consulta',
     description: 'Limpeza e alinhamento detalhado para valorizar o olhar.',
   },
+  {
+    id: 'srv-6',
+    name: 'Relaxamento',
+    price: 'Sob consulta',
+    description: 'Controle de volume e alinhamento dos fios com naturalidade.',
+  },
+  {
+    id: 'srv-7',
+    name: 'Hidratação',
+    price: 'Sob consulta',
+    description: 'Tratamento para maciez, brilho e saúde dos fios.',
+  },
+  {
+    id: 'srv-8',
+    name: 'Luzes',
+    price: 'Sob consulta',
+    description: 'Iluminação personalizada preservando a saúde capilar.',
+  },
+  {
+    id: 'srv-9',
+    name: 'Nevou',
+    price: 'Sob consulta',
+    description: 'Descoloração global com acabamento uniforme e cuidados específicos.',
+  },
+  {
+    id: 'srv-10',
+    name: 'Pigmentação',
+    price: 'Sob consulta',
+    description: 'Realce e definição dos contornos do corte ou da barba.',
+  },
 ];
 
 /**
@@ -128,6 +158,12 @@ export const INITIAL_GALLERY: GalleryItem[] = [
     src: '/assets/aistudio/c144cceb-2866-4106-bcec-28d7cf890bd5_da2f9ccc.png',
     alt: 'Corte Mullet realizado na Barbearia Lima',
     caption: 'Mullet',
+  },
+  {
+    id: 'foto-social-degrade',
+    src: '/assets/aistudio/09627d0e-9fae-4c93-9429-27c7e9a660fb_2a6b6866.png',
+    alt: 'Corte Social + Degradê realizado na Barbearia Lima',
+    caption: 'Social + Degradê',
   },
 ];
 

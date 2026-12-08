@@ -8,10 +8,7 @@ interface GallerySectionProps {
   onAddPhotos: (newItems: GalleryItem[]) => void;
 }
 
-export function GallerySection({
-  items,
-  onAddPhotos,
-}: GallerySectionProps) {
+export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
@@ -79,13 +76,24 @@ export function GallerySection({
     { index: '03', label: 'Espaço reservado para trabalho real' },
   ];
 
+  // Ensure each half of the marquee exceeds any desktop viewport width
+  const repeatCount = items.length > 0 ? Math.max(2, Math.ceil(6 / items.length)) : 0;
+  const halfTrack = Array.from({ length: repeatCount }, () => items).flat();
+  const marqueeTrack = [...halfTrack, ...halfTrack];
+
   const activePhoto = activeIndex !== null ? items[activeIndex] : null;
 
   return (
-    <section id="galeria" className="scroll-mt-16 border-b border-white/10 bg-[#050505]">
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+    <section id="galeria" className="scroll-mt-16 overflow-hidden border-b border-white/10 bg-[#050505]">
+      <div className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20 lg:pt-24">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 sm:flex-row sm:items-end">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 sm:flex-row sm:items-end"
+        >
           <div>
             <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
               02. Portfólio
@@ -117,7 +125,7 @@ export function GallerySection({
               <span>Adicionar fotos</span>
             </button>
           </div>
-        </div>
+        </motion.div>
 
         {uploadNotice && (
           <div
@@ -127,45 +135,61 @@ export function GallerySection({
             {uploadNotice}
           </div>
         )}
+      </div>
 
-        {/* Real Photos Grid OR Honest Replaceable Slots */}
-        {items.length > 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {items.map((item, idx) => (
-              <motion.article
-                key={item.id}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="group relative flex flex-col border border-white/15 bg-[#0c0c0c]"
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  className="relative aspect-[3/4] w-full overflow-hidden bg-[#101010] text-left focus-visible:outline-2"
-                >
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </button>
+      {/* Continuous Infinite Marquee Carousel (No Pause or Interruption) */}
+      {items.length > 0 ? (
+        <div className="relative mt-10 pb-16 sm:pb-20 lg:pb-24">
+          {/* Subtle edge fades */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 z-10 w-8 bg-gradient-to-r from-[#050505] to-transparent sm:w-16"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 bottom-0 z-10 w-8 bg-gradient-to-l from-[#050505] to-transparent sm:w-16"
+          />
 
-                <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
-                  <span className="truncate text-sm font-medium text-white">
-                    {item.caption}
-                  </span>
-                  <span className="font-mono text-xs text-neutral-500 tabular-nums shrink-0">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                </div>
-              </motion.article>
-            ))}
+          <div className="w-full overflow-hidden">
+            <div className="animate-gallery-marquee">
+              {marqueeTrack.map((item, idx) => {
+                const originalIndex = idx % items.length;
+                return (
+                  <article
+                    key={`${item.id}-${idx}`}
+                    className="group relative mr-4 flex w-[240px] shrink-0 flex-col border border-white/15 bg-[#0c0c0c] sm:mr-5 sm:w-[280px] lg:w-[300px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActiveIndex(originalIndex)}
+                      className="relative aspect-[3/4] w-full overflow-hidden bg-[#101010] text-left focus-visible:outline-2"
+                    >
+                      <img
+                        src={item.src}
+                        alt={item.alt}
+                        loading="eager"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    </button>
+
+                    <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
+                      <span className="truncate text-sm font-medium text-white">
+                        {item.caption}
+                      </span>
+                      <span className="font-mono text-xs text-neutral-500 tabular-nums shrink-0">
+                        {String(originalIndex + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        ) : (
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6">
+        </div>
+      ) : (
+        <div className="mx-auto mt-10 max-w-6xl px-5 pb-16 sm:px-8 sm:pb-20 lg:pb-24">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6">
             {placeholderSlots.map((slot) => (
               <button
                 key={slot.index}
@@ -196,8 +220,8 @@ export function GallerySection({
               </button>
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Fullscreen Lightbox */}
       {activePhoto && activeIndex !== null && (

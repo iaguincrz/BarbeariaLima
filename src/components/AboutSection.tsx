@@ -12,10 +12,10 @@ export function AboutSection() {
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-16">
           {/* Portrait Column */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 28, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5"
           >
             <div className="relative aspect-[3/4] w-full overflow-hidden border border-white/15 bg-[#121212] lg:h-full">
@@ -46,10 +46,10 @@ export function AboutSection() {
 
           {/* Editorial Bio Column */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col justify-center lg:col-span-7"
           >
             <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">

@@ -1,37 +1,32 @@
-import { ArrowUpRight, Pencil } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 import { buildWhatsAppLink, type ServiceItem } from '../data/siteConfig';
 
 interface ServicesSectionProps {
   services: ServiceItem[];
-  onOpenEditor: () => void;
 }
 
-export function ServicesSection({ services, onOpenEditor }: ServicesSectionProps) {
+export function ServicesSection({ services }: ServicesSectionProps) {
   return (
     <section id="servicos" className="scroll-mt-16 border-b border-white/10 bg-[#080808]">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
-        <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
-              03. Catálogo
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,3.5vw,3rem)] leading-tight font-semibold tracking-tight text-white uppercase">
-              Serviços
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-400 sm:text-base">
-              Atendimento personalizado com foco em acabamento e precisão. Valores editáveis ou sob consulta pelo WhatsApp.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenEditor}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-white/20 bg-transparent px-4 py-2.5 text-xs font-semibold tracking-wider text-neutral-200 uppercase whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-white hover:text-white"
-          >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Editar serviços</span>
-          </button>
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="border-b border-white/10 pb-8"
+        >
+          <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
+            03. Catálogo
+          </p>
+          <h2 className="mt-3 font-display text-[clamp(2rem,3.5vw,3rem)] leading-tight font-semibold tracking-tight text-white uppercase">
+            Serviços
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+            Atendimento personalizado com foco em acabamento e precisão. Valores sob consulta pelo WhatsApp.
+          </p>
+        </motion.div>
 
         {/* Clean Numbered Services List (Hairline dividers, tabular prices) */}
         <div className="divide-y divide-white/10 border-b border-white/10">
@@ -43,8 +38,16 @@ export function ServicesSection({ services, onOpenEditor }: ServicesSectionProps
             );
 
             return (
-              <div
+              <motion.div
                 key={service.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{
+                  duration: 0.38,
+                  delay: Math.min(idx * 0.035, 0.2),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className="group flex flex-col justify-between gap-4 py-6 transition-colors duration-200 sm:flex-row sm:items-center sm:gap-8 sm:py-7"
               >
                 <div className="flex items-baseline gap-4 sm:gap-6">
@@ -79,7 +82,7 @@ export function ServicesSection({ services, onOpenEditor }: ServicesSectionProps
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
