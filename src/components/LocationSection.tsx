@@ -49,7 +49,7 @@ export function LocationSection({ location }: LocationSectionProps) {
   );
 
   return (
-    <CameraDepthSection id="localizacao" className="border-b border-white/10 bg-[#050505]">
+    <CameraDepthSection id="localizacao" className="border-b border-white/10 bg-[#050505]/25">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Address & CTA */}

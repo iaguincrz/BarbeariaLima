@@ -9,7 +9,7 @@ export function BookingSection() {
   const { prefersReducedMotion } = useMotionCapabilities();
 
   return (
-    <CameraDepthSection id="agendamento" className="border-b border-white/10 bg-[#080808]">
+    <CameraDepthSection id="agendamento" className="border-b border-white/10 bg-[#0a0a0a]/35">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 26 }}

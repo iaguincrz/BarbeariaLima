@@ -98,7 +98,7 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
   const activePhoto = activeIndex !== null ? items[activeIndex] : null;
 
   return (
-    <CameraDepthSection id="galeria" className="overflow-hidden border-b border-white/10 bg-[#050505]">
+    <CameraDepthSection id="galeria" className="overflow-hidden border-b border-white/10 bg-[#050505]/25">
       <div className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20 lg:pt-24">
         {/* Section Header */}
         <motion.div

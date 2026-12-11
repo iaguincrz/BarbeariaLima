@@ -9,7 +9,7 @@ export function Footer() {
   const { prefersReducedMotion } = useMotionCapabilities();
 
   return (
-    <footer className="bg-[#050505]">
+    <footer className="bg-[#050505]/40">
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}

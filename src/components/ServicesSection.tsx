@@ -13,7 +13,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
   const { prefersReducedMotion } = useMotionCapabilities();
 
   return (
-    <CameraDepthSection id="servicos" className="border-b border-white/10 bg-[#080808]">
+    <CameraDepthSection id="servicos" className="border-b border-white/10 bg-[#0a0a0a]/35">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}

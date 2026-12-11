@@ -9,7 +9,7 @@ export function SocialSection() {
   const { prefersReducedMotion } = useMotionCapabilities();
 
   return (
-    <CameraDepthSection id="redes-sociais" className="border-b border-white/10 bg-[#050505]">
+    <CameraDepthSection id="redes-sociais" className="border-b border-white/10 bg-[#050505]/25">
       <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
