@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { ChevronLeft, ChevronRight, ImagePlus, X } from 'lucide-react';
 import type { GalleryItem } from '../data/siteConfig';
+import { useMotionCapabilities } from '../hooks/useMotionCapabilities';
+import { CameraDepthSection } from './CameraDepthSection';
+import { MagneticButton } from './MagneticButton';
 
 interface GallerySectionProps {
   items: GalleryItem[];
@@ -10,8 +13,19 @@ interface GallerySectionProps {
 
 export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const trackWrapperRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
+  const { prefersReducedMotion, canUseHeavyParallax } = useMotionCapabilities();
+
+  const { scrollYProgress } = useScroll({
+    target: trackWrapperRef,
+    offset: ['start end', 'end start'],
+  });
+
+  // Subtle horizontal camera drift on scroll layered over the continuous marquee
+  const trackShiftX = useTransform(scrollYProgress, [0, 1], ['18px', '-18px']);
+  const trackTiltX = useTransform(scrollYProgress, [0, 0.5, 1], [3, 0, -2]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -84,23 +98,31 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
   const activePhoto = activeIndex !== null ? items[activeIndex] : null;
 
   return (
-    <section id="galeria" className="scroll-mt-16 overflow-hidden border-b border-white/10 bg-[#050505]">
+    <CameraDepthSection id="galeria" className="overflow-hidden border-b border-white/10 bg-[#050505]">
       <div className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20 lg:pt-24">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 sm:flex-row sm:items-end"
         >
           <div>
             <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
               02. Portfólio
             </p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,3.5vw,3rem)] leading-tight font-semibold tracking-tight text-white uppercase">
-              Galeria de Cortes
-            </h2>
+            <div className="mt-3 overflow-hidden">
+              <motion.h2
+                initial={prefersReducedMotion ? false : { y: '100%', opacity: 0 }}
+                whileInView={{ y: '0%', opacity: 1 }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                className="font-display text-[clamp(2rem,3.5vw,3rem)] leading-tight font-semibold tracking-tight text-white uppercase"
+              >
+                Galeria de Cortes
+              </motion.h2>
+            </div>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-400 sm:text-base">
               Espaço dedicado exclusivamente às fotografias reais dos trabalhos realizados na Barbearia Lima.
             </p>
@@ -116,14 +138,16 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
               className="sr-only"
               aria-label="Selecionar fotografias para a galeria"
             />
-            <button
+            <MagneticButton
+              as="button"
               type="button"
               onClick={triggerFilePicker}
+              strength={0.18}
               className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-white/25 bg-[#0f0f0f] px-5 py-2.5 text-xs font-semibold tracking-wider text-white uppercase whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-white hover:bg-white hover:text-[#050505]"
             >
               <ImagePlus className="h-4 w-4" aria-hidden="true" />
               <span>Adicionar fotos</span>
-            </button>
+            </MagneticButton>
           </div>
         </motion.div>
 
@@ -137,27 +161,36 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
         )}
       </div>
 
-      {/* Continuous Infinite Marquee Carousel (No Pause or Interruption) */}
+      {/* Continuous Infinite Marquee Carousel with CSS 3D Depth & Zoom Hover */}
       {items.length > 0 ? (
-        <div className="relative mt-10 pb-16 sm:pb-20 lg:pb-24">
+        <div ref={trackWrapperRef} className="relative mt-10 pb-16 [perspective:1400px] sm:pb-20 lg:pb-24">
           {/* Subtle edge fades */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 left-0 z-10 w-8 bg-gradient-to-r from-[#050505] to-transparent sm:w-16"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 z-10 w-8 bg-gradient-to-r from-[#050505] to-transparent sm:w-20"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-0 bottom-0 z-10 w-8 bg-gradient-to-l from-[#050505] to-transparent sm:w-16"
+            className="pointer-events-none absolute top-0 right-0 bottom-0 z-10 w-8 bg-gradient-to-l from-[#050505] to-transparent sm:w-20"
           />
 
-          <div className="w-full overflow-hidden">
+          <motion.div
+            style={
+              prefersReducedMotion
+                ? undefined
+                : canUseHeavyParallax
+                  ? { x: trackShiftX, rotateX: trackTiltX, transformStyle: 'preserve-3d' }
+                  : undefined
+            }
+            className="w-full overflow-hidden py-2"
+          >
             <div className="animate-gallery-marquee">
               {marqueeTrack.map((item, idx) => {
                 const originalIndex = idx % items.length;
                 return (
                   <article
                     key={`${item.id}-${idx}`}
-                    className="group relative mr-4 flex w-[240px] shrink-0 flex-col border border-white/15 bg-[#0c0c0c] sm:mr-5 sm:w-[280px] lg:w-[300px]"
+                    className="group relative mr-4 flex w-[240px] shrink-0 flex-col border border-white/15 bg-[#0c0c0c] transition-[border-color,transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-white/45 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)] sm:mr-5 sm:w-[280px] lg:w-[300px]"
                   >
                     <button
                       type="button"
@@ -173,15 +206,19 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
                         decoding="async"
                         fetchPriority={idx < items.length ? 'high' : 'low'}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                       />
                     </button>
 
-                    <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
-                      <span className="truncate text-sm font-medium text-white">
+                    <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3 transition-colors duration-300 group-hover:border-white/25">
+                      <span className="truncate text-sm font-medium text-white transition-transform duration-300 group-hover:translate-x-0.5">
                         {item.caption}
                       </span>
-                      <span className="font-mono text-xs text-neutral-500 tabular-nums shrink-0">
+                      <span className="font-mono text-xs text-neutral-500 tabular-nums shrink-0 transition-colors duration-300 group-hover:text-neutral-300">
                         {String(originalIndex + 1).padStart(2, '0')}
                       </span>
                     </div>
@@ -189,7 +226,7 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         </div>
       ) : (
         <div className="mx-auto mt-10 max-w-6xl px-5 pb-16 sm:px-8 sm:pb-20 lg:pb-24">
@@ -227,71 +264,82 @@ export function GallerySection({ items, onAddPhotos }: GallerySectionProps) {
         </div>
       )}
 
-      {/* Fullscreen Lightbox */}
-      {activePhoto && activeIndex !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Visualização da fotografia"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 sm:p-8"
-          onClick={() => setActiveIndex(null)}
-        >
-          <button
-            type="button"
+      {/* Fullscreen Lightbox with Cinematic 3D Reveal */}
+      <AnimatePresence>
+        {activePhoto && activeIndex !== null && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Visualização da fotografia"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm sm:p-8"
             onClick={() => setActiveIndex(null)}
-            aria-label="Fechar visualização"
-            className="absolute top-4 right-4 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/20 bg-[#0c0c0c] text-white transition-colors hover:border-white"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveIndex(null)}
+              aria-label="Fechar visualização"
+              className="absolute top-4 right-4 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/20 bg-[#0c0c0c] text-white transition-colors hover:border-white"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
 
-          {items.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveIndex((activeIndex - 1 + items.length) % items.length);
-                }}
-                aria-label="Fotografia anterior"
-                className="absolute left-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/20 bg-[#0c0c0c] text-white transition-colors hover:border-white sm:left-6"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
+            {items.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveIndex((activeIndex - 1 + items.length) % items.length);
+                  }}
+                  aria-label="Fotografia anterior"
+                  className="absolute left-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/20 bg-[#0c0c0c] text-white transition-colors hover:border-white sm:left-6"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveIndex((activeIndex + 1) % items.length);
-                }}
-                aria-label="Próxima fotografia"
-                className="absolute right-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/20 bg-[#0c0c0c] text-white transition-colors hover:border-white sm:right-6"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </>
-          )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveIndex((activeIndex + 1) % items.length);
+                  }}
+                  aria-label="Próxima fotografia"
+                  className="absolute right-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/20 bg-[#0c0c0c] text-white transition-colors hover:border-white sm:right-6"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </>
+            )}
 
-          <div
-            className="flex max-h-[88vh] max-w-4xl flex-col items-center gap-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={activePhoto.src}
-              alt={activePhoto.alt}
-              referrerPolicy="no-referrer"
-              className="max-h-[76vh] w-auto border border-white/15 object-contain"
-            />
-            <div className="flex w-full items-center justify-between gap-4 text-sm text-neutral-300">
-              <span>{activePhoto.caption}</span>
-              <span className="font-mono text-xs text-neutral-500 tabular-nums">
-                {activeIndex + 1} / {items.length}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
+            <motion.div
+              key={activePhoto.id}
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="flex max-h-[88vh] max-w-4xl flex-col items-center gap-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={activePhoto.src}
+                alt={activePhoto.alt}
+                referrerPolicy="no-referrer"
+                className="max-h-[76vh] w-auto border border-white/15 object-contain"
+              />
+              <div className="flex w-full items-center justify-between gap-4 text-sm text-neutral-300">
+                <span>{activePhoto.caption}</span>
+                <span className="font-mono text-xs text-neutral-500 tabular-nums">
+                  {activeIndex + 1} / {items.length}
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </CameraDepthSection>
   );
 }

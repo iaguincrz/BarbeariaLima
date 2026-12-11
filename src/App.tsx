@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { AboutSection } from './components/AboutSection';
 import { BookingSection } from './components/BookingSection';
+import { CinematicIntro } from './components/CinematicIntro';
 import { Footer } from './components/Footer';
 import { GallerySection } from './components/GallerySection';
 import { HeroSection } from './components/HeroSection';
@@ -55,6 +56,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <CinematicIntro />
       <div className="min-h-screen bg-[#050505] text-white">
         <Navbar />
         <main>

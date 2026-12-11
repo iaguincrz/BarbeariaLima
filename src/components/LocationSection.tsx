@@ -1,4 +1,5 @@
-import { motion } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { MapPin, Navigation } from 'lucide-react';
 import {
   BRAND_INFO,
@@ -7,12 +8,25 @@ import {
   buildWhatsAppLink,
   type LocationInfo,
 } from '../data/siteConfig';
+import { useMotionCapabilities } from '../hooks/useMotionCapabilities';
+import { CameraDepthSection } from './CameraDepthSection';
+import { MagneticButton } from './MagneticButton';
 
 interface LocationSectionProps {
   location: LocationInfo;
 }
 
 export function LocationSection({ location }: LocationSectionProps) {
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const { prefersReducedMotion, canUseHeavyParallax } = useMotionCapabilities();
+
+  const { scrollYProgress } = useScroll({
+    target: mapContainerRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const mapParallaxY = useTransform(scrollYProgress, [0, 1], [16, -16]);
+
   const mapsUrl = buildMapsSearchUrl(location);
   const embedUrl = buildMapsEmbedUrl(location);
 
@@ -35,24 +49,32 @@ export function LocationSection({ location }: LocationSectionProps) {
   );
 
   return (
-    <section id="localizacao" className="scroll-mt-16 border-b border-white/10 bg-[#050505]">
+    <CameraDepthSection id="localizacao" className="border-b border-white/10 bg-[#050505]">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Address & CTA */}
           <motion.div
-            initial={{ opacity: 0, y: 26 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.18 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col justify-between gap-8 lg:col-span-5"
           >
             <div>
               <p className="text-xs font-medium tracking-[0.18em] text-neutral-400 uppercase">
                 04. Endereço
               </p>
-              <h2 className="mt-3 font-display text-[clamp(2rem,3.5vw,3rem)] leading-tight font-semibold tracking-tight text-white uppercase">
-                Localização
-              </h2>
+              <div className="mt-3 overflow-hidden">
+                <motion.h2
+                  initial={prefersReducedMotion ? false : { y: '100%', opacity: 0 }}
+                  whileInView={{ y: '0%', opacity: 1 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display text-[clamp(2rem,3.5vw,3rem)] leading-tight font-semibold tracking-tight text-white uppercase"
+                >
+                  Localização
+                </motion.h2>
+              </div>
 
               <div className="mt-8 space-y-6 border-t border-white/10 pt-6">
                 <div>
@@ -85,39 +107,40 @@ export function LocationSection({ location }: LocationSectionProps) {
             </div>
 
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
-              {mapsUrl ? (
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 bg-white px-6 py-3 text-xs font-semibold tracking-wider text-[#050505] uppercase whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-neutral-200"
-                >
-                  <Navigation className="h-4 w-4" aria-hidden="true" />
-                  <span>COMO CHEGAR</span>
-                </a>
-              ) : (
-                <a
-                  href={locationWhatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 bg-white px-6 py-3 text-xs font-semibold tracking-wider text-[#050505] uppercase whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-neutral-200"
-                >
-                  <Navigation className="h-4 w-4" aria-hidden="true" />
-                  <span>COMO CHEGAR</span>
-                </a>
-              )}
+              <MagneticButton
+                href={mapsUrl ?? locationWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                sheen
+                strength={0.2}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2.5 bg-white px-6 py-3 text-xs font-semibold tracking-wider text-[#050505] uppercase whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-neutral-200"
+              >
+                <Navigation
+                  className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+                <span className="relative z-10">COMO CHEGAR</span>
+              </MagneticButton>
             </div>
           </motion.div>
 
-          {/* Right: Embedded Map Container */}
+          {/* Right: Embedded Map Container with Parallax Depth */}
           <motion.div
-            initial={{ opacity: 0, y: 26, scale: 0.98 }}
+            ref={mapContainerRef}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 26, scale: 0.98 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: false, amount: 0.18 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7"
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            style={
+              prefersReducedMotion
+                ? undefined
+                : canUseHeavyParallax
+                  ? { y: mapParallaxY }
+                  : undefined
+            }
+            className="lg:col-span-7 will-change-transform"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden border border-white/15 bg-[#0c0c0c] lg:h-full lg:min-h-[380px]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden border border-white/15 bg-[#0c0c0c] transition-colors duration-300 hover:border-white/35 lg:h-full lg:min-h-[380px]">
               {embedUrl ? (
                 <iframe
                   title={`Mapa da ${BRAND_INFO.name}`}
@@ -152,6 +175,6 @@ export function LocationSection({ location }: LocationSectionProps) {
           </motion.div>
         </div>
       </div>
-    </section>
+    </CameraDepthSection>
   );
 }

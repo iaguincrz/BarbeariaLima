@@ -165,6 +165,12 @@ export const INITIAL_GALLERY: GalleryItem[] = [
     alt: 'Corte Social + Degradê realizado na Barbearia Lima',
     caption: 'Social + Degradê',
   },
+  {
+    id: 'foto-barba-espartana',
+    src: '/galeria/barba-espartana.webp',
+    alt: 'Barba Espartana realizada na Barbearia Lima',
+    caption: 'Barba Espartana',
+  },
 ];
 
 /**

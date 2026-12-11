@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring } from 'motion/react';
 import { BRAND_INFO } from '../data/siteConfig';
 import { BrandLogo } from './BrandLogo';
+import { MagneticButton } from './MagneticButton';
 
 export function Navbar() {
   const { scrollYProgress } = useScroll();
@@ -55,14 +56,16 @@ export function Navbar() {
 
         {/* Zone 3: Single Primary Action */}
         <div className="flex items-center shrink-0">
-          <a
+          <MagneticButton
             href={BRAND_INFO.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
+            sheen
+            strength={0.18}
             className="inline-flex min-h-[40px] items-center justify-center border border-white bg-white px-4 py-2 text-xs font-semibold tracking-wider text-[#050505] uppercase whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-neutral-200"
           >
-            Agendar
-          </a>
+            <span className="relative z-10">Agendar</span>
+          </MagneticButton>
         </div>
       </div>
 
